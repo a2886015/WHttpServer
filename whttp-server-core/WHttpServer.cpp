@@ -631,6 +631,11 @@ void WHttpServer::addNextLoopFun(WHttpNextLoopFun fun)
 
 bool WHttpServer::setKeepAlive(shared_ptr<HttpReqMsg> httpMsg)
 {
+    if (httpMsg->isKeepingAlive)
+    {
+        return true;
+    }
+
     if (_currentKeepAliveNum < MAX_KEEP_ALIVE_NUM)
     {
         _currentKeepAliveNum++;
