@@ -321,10 +321,6 @@ bool WHttpServer::handleStaticWebDir(shared_ptr<HttpReqMsg> httpMsg, WHttpStatic
     }
 
     fclose(file);
-    // if (httpMsg->isKeepingAlive)
-    // {
-    //     httpMsg->lastKeepAliveTime = getSysTickCountInMilliseconds();
-    // }
     return true;
 }
 
@@ -473,6 +469,7 @@ void WHttpServer::handleHttpReplyWhenAbnormal(mg_connection *conn, int httpCode,
             _workingMsgMap.erase(connId);
             httpMsg = parseHttpMsgWhenAbnormal(conn);
             httpMsg->isKeepingAlive = true;
+            httpMsg->lastKeepAliveTime = getSysTickCountInMilliseconds(); // 先给初值，防止poll线程看到NOT_USE时时间仍为0而误判超时
             // _currentKeepAliveNum--; // 换到MG_EV_CLOSE回调中修改这个
         }
         else
@@ -640,6 +637,7 @@ bool WHttpServer::setKeepAlive(shared_ptr<HttpReqMsg> httpMsg)
     {
         _currentKeepAliveNum++;
         httpMsg->isKeepingAlive = true;
+        httpMsg->lastKeepAliveTime = getSysTickCountInMilliseconds();
         return true;
     }
     else
@@ -722,6 +720,7 @@ void WHttpServer::recvHttpRequest(mg_connection *conn, int msgType, void *msgDat
                 _workingMsgMap.erase(connId);
                 httpMsg = parseHttpMsg(conn, httpCbData);
                 httpMsg->isKeepingAlive = true;
+                httpMsg->lastKeepAliveTime = getSysTickCountInMilliseconds();
             }
             else
             {

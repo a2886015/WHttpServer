@@ -4,7 +4,6 @@
 #include <set>
 #include <vector>
 #include <time.h>
-#include <atomic>
 
 #define HTTP_SEND_QUEUE_SIZE 3
 #define SEND_BUF_SIZE_BOUNDARY (3 * 1024 * 1024)

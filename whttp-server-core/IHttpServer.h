@@ -8,6 +8,7 @@
 #include <time.h>
 #include <functional>
 #include "WThreadPool.h"
+#include <atomic>
 
 using namespace std;
 
@@ -47,18 +48,18 @@ struct HttpReqMsg
    mg_connection *httpConnection = nullptr;
    string method; // GET POST PUT DELETE
    string uri;
-   map<string, string> querys; // the params in uri
+   map<string, string> querys;// the params in uri
    string proto; // http version
    // the params in header, all key letters is no case-sensitive, eg "Content-Length" and "content-length" do same
    map<string, string, WCaseCompare> headers;
    string body;
-   int64_t totalBodySize;
+   int64_t totalBodySize = 0;
    shared_ptr<HttpChunkQueue> chunkQueue;
    shared_ptr<HttpSendQueue> sendQueue;
    int64_t recvChunkSize = 0;
-   bool finishRecvChunk = false;
-   bool isKeepingAlive = false;
-   int64_t lastKeepAliveTime = 0;
+   std::atomic<bool> finishRecvChunk {false};
+   std::atomic<bool> isKeepingAlive  {false};
+   std::atomic<int64_t> lastKeepAliveTime {0};
 };
 
 enum WTimerRunType
